@@ -23,6 +23,22 @@ description: 現在のセッションで話した内容を要約し、カレン�
 - 無ければ `session-<今日の日付 YYYY-MM-DD>.md`。
 - 同名が既にあれば `-2` 等を付ける。
 
+### 1.5 OKF バンドル内の場合（cwd が ~/life-mikumo のとき）
+`~/life-mikumo` はルート `index.md` に `okf_version` を持つ OKF v0.2 バンドル。ここで実行されたら原則2・手順1 の代わりに次に従う:
+- 出力先は `~/life-mikumo/自動化/セッション記録/`。ファイル名は `YYYY-MM-DD.md`（引数があれば `YYYY-MM-DD_<トピック>.md`）。同名があれば `_<トピック>` を付けて回避し、`-2` は使わない。
+- ファイル先頭に frontmatter を付ける:
+  ```yaml
+  ---
+  type: Session Log
+  title: セッション記録 YYYY-MM-DD <テーマ>
+  description: <1文の要約>
+  tags: [<テーマのタグ>]
+  generated: { by: "human:soramikumo", at: "YYYY-MM-DDT00:00:00+09:00" }
+  ---
+  ```
+- 本文中の日付は `YYYY-MM-DD` 形式で書く。
+- 書いた後 `~/life-mikumo/log.md` の先頭（新しい順）の `## <今日>` 見出しに `* **Creation**: [<title>](自動化/セッション記録/<ファイル名>)` を追記し、`python3 ~/life-mikumo/scripts/okf.py index && python3 ~/life-mikumo/scripts/okf.py check` を実行して OK を確認する。
+
 ### 2. セッションを棚卸しして抽出
 - このセッションのテーマ/ゴール
 - 決まったこと（決定事項）と、その**理由**
