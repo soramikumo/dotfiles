@@ -101,5 +101,9 @@ nosleep() {
 alias t=terraform
 alias k=kubectl
 
+# ── kubernetes ───────────────────────────────────────────────────────────────
+# kubectl の Tab 補完（namespace / Pod 名なども補完される）。上の compinit が前提
+command -v kubectl >/dev/null 2>&1 && source <(kubectl completion zsh)
+
 # ── このMacだけの設定（会社のパスなど。リポジトリには入れない） ────────────────
 if [ -f "$HOME/.zshrc.local" ]; then source "$HOME/.zshrc.local"; fi
