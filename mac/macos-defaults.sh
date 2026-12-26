@@ -13,6 +13,14 @@ defaults write -g com.apple.swipescrolldirection -bool false   # ナチュラル
 defaults write -g com.apple.trackpad.scaling -float 2.5        # トラックパッドの軌跡の速さ
 defaults write -g com.apple.keyboard.fnState -bool false       # F1-F12 は特殊キーとして動作
 
+# 「次のウインドウを操作対象にする」を Cmd+` / Cmd+Option+` にする。
+# JIS 配列由来の ⌘@ (keycode 33) のままだと ABC 入力では Cmd+[ になり、アプリ側の Cmd+[ を奪う
+defaults write com.apple.symbolichotkeys AppleSymbolicHotKeys -dict-add 27 \
+  '<dict><key>enabled</key><true/><key>value</key><dict><key>type</key><string>standard</string><key>parameters</key><array><integer>96</integer><integer>50</integer><integer>1048576</integer></array></dict></dict>'
+defaults write com.apple.symbolichotkeys AppleSymbolicHotKeys -dict-add 51 \
+  '<dict><key>enabled</key><true/><key>value</key><dict><key>type</key><string>standard</string><key>parameters</key><array><integer>96</integer><integer>50</integer><integer>1572864</integer></array></dict></dict>'
+/System/Library/PrivateFrameworks/SystemAdministration.framework/Resources/activateSettings -u
+
 # ── トラックパッド ───────────────────────────────────────────────────────────
 for domain in com.apple.AppleMultitouchTrackpad com.apple.driver.AppleBluetoothMultitouch.trackpad; do
   defaults write "$domain" Clicking -bool true                 # タップでクリック

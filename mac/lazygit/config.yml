@@ -12,13 +12,11 @@ gui:
   mouseEvents: true
   sidePanelWidth: 0.25
   expandFocusedSidePanel: true
-
 git:
-  paging:
-    colorArg: always
-    pager: delta --dark --paging=never
+  diffRenderers:
+    - colorArg: always
+      command: delta --dark --paging=never
   branchLogCmd: git log --graph --color=always --abbrev-commit --decorate --date=relative --pretty=medium {{branchName}} --
-
 keybinding:
   universal:
     quit: q

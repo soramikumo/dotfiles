@@ -60,6 +60,8 @@ cask "docker-desktop"
 cask "google-chrome"
 # Keyboard customiser (設定は mac/karabiner をリンク)
 cask "karabiner-elements"
+# Knowledge base that works on top of a local folder of plain text Markdown files
+cask "obsidian"
 # Collaboration platform for API development
 cask "postman"
 # Control your tools with a few keystrokes (設定は .rayconfig を手動インポート)
