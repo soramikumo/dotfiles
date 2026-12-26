@@ -41,11 +41,14 @@ orca() {
     "$bin" open >/dev/null || return
 
     # cwd → worktree 解決。サブディレクトリを渡しても囲っている worktree が返る
-    wt=$(cd -- "$dir" && "$bin" worktree current --json 2>/dev/null | jq -r '.result.worktree.id // empty')
+    wt=$(cd -q -- "$dir" && "$bin" worktree current --json 2>/dev/null | jq -r '.result.worktree.id // empty')
 
     if [[ -z $wt ]]; then
-      "$bin" repo add --path "$dir" >/dev/null || return
-      wt=$(cd -- "$dir" && "$bin" worktree current --json 2>/dev/null | jq -r '.result.worktree.id // empty')
+      # git 管理外（リモートなし・git init 前・複数リポの親）は folder として登録する
+      local kind=folder
+      git -C "$dir" rev-parse --is-inside-work-tree &>/dev/null && kind=git
+      "$bin" repo add --path "$dir" --kind "$kind" >/dev/null || return
+      wt=$(cd -q -- "$dir" && "$bin" worktree current --json 2>/dev/null | jq -r '.result.worktree.id // empty')
     fi
 
     if [[ -z $wt ]]; then
@@ -60,3 +63,43 @@ orca() {
 
   "$bin" "$@"
 }
+# The following lines have been added by Docker Desktop to enable Docker CLI completions.
+fpath=(/Users/soramikumo/.docker/completions $fpath)
+autoload -Uz compinit
+(( ${+_comps[docker]} )) || compinit
+# End of Docker CLI completions
+
+# ── Google Cloud CLI（公式アーカイブ版） ───────────────────────────────────────
+# Homebrew の python@3.13/3.14 は macOS 26.1 で pyexpat が壊れているため mise の Python を使う
+if [ -x "$HOME/.local/share/mise/installs/python/3.13.16/bin/python3" ]; then
+  export CLOUDSDK_PYTHON="$HOME/.local/share/mise/installs/python/3.13.16/bin/python3"
+fi
+[ -f "$HOME/google-cloud-sdk/path.zsh.inc" ] && source "$HOME/google-cloud-sdk/path.zsh.inc"
+[ -f "$HOME/google-cloud-sdk/completion.zsh.inc" ] && source "$HOME/google-cloud-sdk/completion.zsh.inc"
+
+# ── nosleep ──────────────────────────────────────────────────────────────────
+# nosleep [30m|2h]（省略時2h）: その時間だけ蓋を閉じても眠らない（pmset disablesleep 1）。
+# 時間切れ・Ctrl-C・ターミナルを閉じると戻る。時間切れのとき蓋が閉じていればすぐ眠らせる。
+# sudoersは変えず、毎回パスワードを打つ。kill -9などで落ちたら sudo pmset -a disablesleep 0 で戻す。
+nosleep() {
+  local d=${1:-2h} sec
+  case $d in
+    <->h) sec=$(( ${d%h} * 3600 )) ;;
+    <->m) sec=$(( ${d%m} * 60 )) ;;
+    *) echo "使い方: nosleep [30m|2h]（省略時2h）" >&2; return 1 ;;
+  esac
+  sudo zsh -c '
+    trap "/usr/bin/pmset -a disablesleep 0; echo 戻した; exit" INT TERM HUP
+    /usr/bin/pmset -a disablesleep 1 || exit 1
+    echo "$(date -v+${1}S +%H:%M)まで眠らない（Ctrl-Cで戻す）"
+    sleep $1 & wait $!
+    /usr/bin/pmset -a disablesleep 0; echo "時間切れで戻した"
+    ioreg -r -k AppleClamshellState -d 1 | grep -q "\"AppleClamshellState\" = Yes" && /usr/bin/pmset sleepnow' _ "$sec"
+}
+
+# ── aliases ──────────────────────────────────────────────────────────────────
+alias t=terraform
+alias k=kubectl
+
+# ── このMacだけの設定（会社のパスなど。リポジトリには入れない） ────────────────
+if [ -f "$HOME/.zshrc.local" ]; then source "$HOME/.zshrc.local"; fi
