@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>{{TITLE}}（声つき）</title>
+<meta name="claude:search" content="{{ABOUT}}">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#0d303d;color:#fff;font:16px/1.6 "Hiragino Sans","Noto Sans JP","Yu Gothic",system-ui,sans-serif}
+.stage{background:#071d26}
+video{display:block;width:100%;max-width:calc(78vh * 16 / 9);aspect-ratio:16/9;margin:auto;background:#134455}
+main{max-width:1100px;margin:auto;padding:24px max(16px,4vw) 48px}
+h1{font-size:clamp(24px,4vw,36px);line-height:1.3;margin:0 0 12px;text-wrap:balance}
+h2{font-size:18px;line-height:1.4;margin:28px 0 8px}
+ol{list-style:none;margin:0;padding:0}
+ol button{display:grid;grid-template-columns:3.2em 12em minmax(0,1fr);gap:4px 14px;align-items:baseline;width:100%;min-height:48px;padding:11px 12px;border:0;border-top:1px solid #2b5666;background:none;color:inherit;font:inherit;text-align:start;cursor:pointer}
+button:hover{background:#184757}
+button:focus-visible{outline:3px solid #f5c73c;outline-offset:-3px}
+ol button[aria-current=true]{background:#f5c73c;color:#0a2530}
+time{font-variant-numeric:tabular-nums}
+.notes{font-size:15px;color:#d5e6eb}
+.notes ul{margin:0;padding-left:1.3em}
+.notes li{margin:4px 0;overflow-wrap:anywhere}
+p{margin:24px 0 0;font-size:14px;color:#c4dbe2}
+@media(max-width:700px){ol button{grid-template-columns:3.2em minmax(0,1fr)}ol button span{grid-column:2}}
+</style>
+</head>
+<body>
+<div class="stage"><video id="film" src="film.mp4" poster="poster.jpg" controls playsinline preload="metadata"></video></div>
+<main>
+<h1>{{TITLE}}</h1>
+<div id="list"></div>
+{{NOTES}}
+<p>声：{{CREDIT}}</p>
+</main>
+<script>
+{
+const S={{ROWS}},END={{END}};   // [秒, 場面の名前, 読み上げ, 章の名前（章の最初だけ）]
+const film=document.getElementById('film'),list=document.getElementById('list'),el=(n,t)=>{const e=document.createElement(n);if(t!==undefined)e.textContent=t;return e},B=[];
+let ol;
+for(const [t,name,text,chapter] of S){
+  if(chapter||!ol){if(chapter)list.append(el('h2',chapter));ol=el('ol');list.append(ol)}
+  const b=el('button');b.type='button';b.append(el('time',`${t/60|0}:${String(t%60).padStart(2,'0')}`),el('b',name),el('span',text));
+  b.addEventListener('click',()=>{film.currentTime=t+.05;film.play().catch(()=>{});film.scrollIntoView({block:'nearest'})});
+  const li=el('li');li.append(b);ol.append(li);B.push(b);
+}
+const mark=()=>{const i=S.findLastIndex(s=>film.currentTime>=s[0]);B.forEach((b,k)=>b.setAttribute('aria-current',k===i&&film.currentTime>0&&film.currentTime<END))};
+film.addEventListener('timeupdate',mark);film.addEventListener('seeked',mark);
+}
+</script>
+</body>
+</html>

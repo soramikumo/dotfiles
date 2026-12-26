@@ -1,0 +1,9 @@
+#stage { --ground:#134455; --main:#45CCC9; --second:#FFFFFF; --accent:#F5C73C; --blue:#8FA6E6; --cream:#F2E2B6; --red:#E06666; --ink:#0A2530; --indigo:#233970; --lagoon:#1B5F78; --bottle:#15533F; --umber:#5A450E; --pale:#EEF8FB; color:var(--second); font-family:var(--sans, system-ui, sans-serif) }
+.ground { position:absolute; inset:0; background:var(--ground) }
+.words { position:absolute; margin:0; display:flex; flex-direction:column; gap:24px } .words > * { margin:0 }
+@layer film-reset { #stage * { box-sizing:border-box } :is(p,h1,h2,h3,h4,h5,h6):is([class],[style*="position:absolute"],[style*="position: absolute"]) { margin:0 } }
+.line { font-family:var(--display, var(--sans, system-ui, sans-serif)); font-size:84px; line-height:1.15; font-weight:700 } .sub { font-size:44px; line-height:1.3; font-weight:600 }
+.head { left:0; right:0; top:64px; align-items:center; text-align:center }
+.mark { position:absolute; left:0; top:0; margin:0; white-space:nowrap; line-height:1; font-size:40px; font-weight:700; font-variant-numeric:tabular-nums }
+.inked { color:var(--ink) }
+.big { font-size:150px; line-height:1; font-weight:800; font-variant-numeric:tabular-nums }
