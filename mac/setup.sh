@@ -5,11 +5,23 @@
 #
 #   ./setup.sh               フルセットアップ (Homebrew / パッケージ / runtimes / リンク)
 #   ./setup.sh --links-only  シンボリックリンクと雛形ファイルの配置だけ行う
+#   ./setup.sh --work        貸与 PC 用。何もインストールせず、Claude / Codex / secrets も配置しない
 #
 set -euo pipefail
 
 LINKS_ONLY=0
-[ "${1:-}" = "--links-only" ] && LINKS_ONLY=1
+WORK=0
+# 打ち間違いでフルセットアップが走らないよう、知らない引数は止める
+if [ "$#" -gt 1 ]; then
+  echo "引数は 1 つだけ指定してください (--links-only / --work)" >&2
+  exit 2
+fi
+case "${1:-}" in
+  "")           ;;
+  --links-only) LINKS_ONLY=1 ;;
+  --work)       LINKS_ONLY=1; WORK=1 ;;
+  *)            echo "不明な引数: $1 (使えるのは --links-only / --work)" >&2; exit 2 ;;
+esac
 
 # setup.sh は mac/ に置いてあるので、リポジトリルートは 1 段上
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -115,6 +127,8 @@ link "mise/config.toml"          "$HOME/.config/mise/config.toml"
 # ファイル単位のリンクは壊れる。ディレクトリごとリンクする。
 link "mac/karabiner"             "$HOME/.config/karabiner"
 
+if [ "$WORK" -eq 0 ]; then
+
 # Claude Code (Windows と共有)
 link "claude/CLAUDE.md"          "$HOME/.claude/CLAUDE.md"
 link "claude/settings.json"      "$HOME/.claude/settings.json"
@@ -153,6 +167,10 @@ else
   link "codex/config.toml" "$codex_config"
 fi
 
+else
+  gray "skip   Claude Code / Codex (--work)"
+fi # WORK
+
 # ── 6. マシン固有ファイル (リポジトリ外) ─────────────────────────────────────
 step "local files"
 if [ ! -f "$HOME/.gitconfig.local" ]; then
@@ -164,11 +182,19 @@ fi
 
 # ── 7. secrets ───────────────────────────────────────────────────────────────
 step "secrets"
-if [ ! -f "$HOME/.config/secrets.env" ]; then
+if [ "$WORK" -eq 1 ]; then
+  gray "skip   ~/.config/secrets.env (--work)"
+elif [ ! -f "$HOME/.config/secrets.env" ]; then
   cp "$ROOT/mac/secrets.env.example" "$HOME/.config/secrets.env"
   yellow "~/.config/secrets.env を作成しました。OPENAI_API_KEY を実際の値に書き換えてください。"
 else
   gray "skip   ~/.config/secrets.env (既存)"
+fi
+
+if [ "$WORK" -eq 1 ]; then
+  step "手作業"
+  info "zsh の設定が使うものは自動で入れていません。会社で許可されていれば:"
+  info "  brew install zoxide starship zsh-autosuggestions mise gh"
 fi
 
 printf '\n\033[36mDone! ターミナルを再起動してください。\033[0m\n'

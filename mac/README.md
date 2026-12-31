@@ -9,6 +9,7 @@ git clone https://github.com/soramikumo/dotfiles.git ~/dev-self/dotfiles
 cd ~/dev-self/dotfiles/mac
 ./setup.sh                 # フルセットアップ
 ./setup.sh --links-only    # リンクと雛形の配置だけやり直す
+./setup.sh --work          # 貸与 PC 用 (インストールなし、Claude / Codex / secrets なし)
 ```
 
 実行後はターミナルを再起動する。
@@ -28,6 +29,7 @@ cd ~/dev-self/dotfiles/mac
 | secrets | `~/.config/secrets.env` を雛形から生成 |
 
 `--links-only` のときは Homebrew / brew bundle / mise / npm をスキップする。
+`--work` はそれに加えて Claude Code / Codex のリンクと secrets の生成もスキップする (すでにあるリンクは消さない)。
 
 ## シンボリックリンク一覧
 
@@ -77,6 +79,7 @@ setup.sh は上書きしない (マシン固有の projects trust を残すた�
 
 ## 会社 Mac に持ち込むときの注意
 
+- `./setup.sh --work` を使い、アプリは会社で許可されたものだけ手で入れる
 - `~/.config/secrets.env` に個人の API キーを入れない
 - `claude/settings.json` / `claude/CLAUDE.md` は個人用。必要に応じて会社用に見直す
 - 会社の情報 (パス・ホスト名・メールアドレス等) をこのリポジトリにコミットしない (public リポジトリ)。
